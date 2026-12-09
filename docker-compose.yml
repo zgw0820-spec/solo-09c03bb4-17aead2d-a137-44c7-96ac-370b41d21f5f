@@ -1,0 +1,21 @@
+# SQLite WAL 去重压缩服务
+# 启动: docker compose up --build
+# 容器内存硬限制 128 MiB(且禁用 swap),仍可处理单事务约 256 MiB 的 WAL。
+services:
+  wal-compactor:
+    build: .
+    image: wal-compactor:latest
+    ports:
+      - "8080:8080"
+    environment:
+      DATA_DIR: /data
+      PORT: 8080
+      # MAX_UPLOAD_BYTES: "0"        # 上传大小上限(字节),0 = 不限
+    volumes:
+      - wal-data:/data               # 原件、成品 WAL、对照表、报告持久化
+    mem_limit: 128m                  # 内存硬限制
+    memswap_limit: 128m              # = mem_limit → 禁用 swap,内存不含水分
+    restart: unless-stopped
+
+volumes:
+  wal-data:
